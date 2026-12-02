@@ -22,7 +22,7 @@ import { sanitizeDeep } from '../../utils/sanitize-text';
 import type { UpdateInfoProvider } from '../../utils/update-info';
 import { Login } from './login';
 import { Logout } from './logout';
-import { loginOptions, statusOptions, upgradeOptions } from './schema';
+import { createAuthOptions, statusOptions } from './schema';
 import { AuthStatus } from './status';
 import { resolveAuthInfo } from './utils';
 
@@ -218,7 +218,15 @@ export function createAuthCli(
   getUpdateInfo?: UpdateInfoProvider,
   authStorage?: CliAuthStorage,
   envAccessToken?: string,
+  experimentalInvestments = false,
 ) {
+  const { loginOptions, upgradeOptions } = createAuthOptions(
+    experimentalInvestments,
+  );
+  const financialInsightsSourceActions: readonly SourceAction[] =
+    experimentalInvestments
+      ? [...DEFAULT_FINANCIAL_INSIGHTS_SOURCE_ACTIONS, 'read_holdings']
+      : DEFAULT_FINANCIAL_INSIGHTS_SOURCE_ACTIONS;
   const storage = authStorage ?? defaultStorage;
   const cli = Cli.create('auth', {
     description: 'Authentication commands',
@@ -249,14 +257,15 @@ export function createAuthCli(
         });
       }
       if (
-        c.options.financialInsights !== undefined &&
-        (c.options.sourceActions.length > 0 ||
-          c.options.authorizationDetail.length > 0)
+        (c.options.financialInsights !== undefined &&
+          c.options.authorizationDetail.length > 0) ||
+        (c.options.financialInsights === false &&
+          c.options.sourceActions.length > 0)
       ) {
         return c.error({
           code: 'INVALID_ARGUMENT',
           message:
-            "The --financial-insights parameter can't be used at the same time as --authorization-detail or --source-actions.",
+            'Do not combine --authorization-detail with a financial-insights flag or --source-actions with --no-financial-insights.',
         });
       }
       try {
@@ -270,12 +279,14 @@ export function createAuthCli(
         });
       }
 
-      // Explicit authorization details or source actions replace the default.
+      // Explicit inputs replace the implicit default. Selecting the bundle
+      // explicitly adds its actions alongside any requested source actions.
       const sourceActions =
-        c.options.financialInsights !== false &&
-        c.options.sourceActions.length === 0 &&
-        authorizationDetails.length === 0
-          ? [...DEFAULT_FINANCIAL_INSIGHTS_SOURCE_ACTIONS]
+        c.options.financialInsights === true ||
+        (c.options.financialInsights !== false &&
+          c.options.sourceActions.length === 0 &&
+          authorizationDetails.length === 0)
+          ? [...financialInsightsSourceActions, ...c.options.sourceActions]
           : c.options.sourceActions;
 
       const existingAuth = storage.getTokens();
