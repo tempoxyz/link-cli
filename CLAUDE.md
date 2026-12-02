@@ -133,6 +133,12 @@ Before merge, recheck inventory/producers and update the pinned fixture tests;
 follow the [evaluation and transition guide](packages/cli/src/commands/spend-request/SIMULATION.md).
 Update README, payment skill, schema descriptions, and this guide together.
 
+### Investment financial data
+
+- Returned account category/subcategory are distinct from source type. Old responses without this metadata keep their existing table output.
+- Investment balances label `current` as portfolio value, separately from `investment.available_cash` and `investment.margin`. Null means unknown; omitted fields do not gain zero values. Transaction `investment_details.quantity_decimal` remains exact text, with nullable/optional activity, quantity, price, and fees.
+- Financial data is read-only snapshot data, not live quotes or financial advice. Maintain the financial-insights skill and its Eve/Mastra mirrors; native tools retain response metadata.
+
 ### auth login
 
 - The public financial-insights bundle contains four source actions: `read_link_transactions`, `read_external_transactions`, `read_balances`, and `read_source_details`. Explicit `--financial-insights` merges the bundle with `--source-actions` without duplicates. Otherwise, explicit actions or raw authorization details replace the implicit bundle. `--no-financial-insights` opts out. Existing sessions require `auth upgrade` and user approval for additional access. Permission remediation never starts an upgrade automatically.

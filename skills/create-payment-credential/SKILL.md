@@ -99,6 +99,8 @@ Replace `<your-agent-name>` with the name of your agent or application (for exam
 
 New logins request the `userinfo:read` and `payment_methods.agentic` scopes and all four financial-insights source actions by default: `read_link_transactions`, `read_external_transactions`, `read_balances`, and `read_source_details`. If the user wants payment-only access, use `link-cli auth login --client-name "<your-agent-name>" --no-financial-insights`. If they want only certain actions, pass those `--source-actions` flags; an explicit list replaces the implicit bundle. With explicit `--financial-insights`, `--source-actions` merge into the full bundle without duplicates. Do not combine `--authorization-detail` with either financial-insights flag or `--source-actions` with `--no-financial-insights`. If the user does not want the default payment scope, pass `--no-agentic-payments`.
 
+Returned investment data is read-only snapshot data. It does not provide live quotes or financial advice. Use returned dates to describe data freshness.
+
 If login initiation fails specifically because the extra source actions are unsupported or unavailable, explain that financial insights will be unavailable and retry once with `--no-financial-insights` when the payment still needs a Link connection. Do not automatically retry after the user declines or abandons approval.
 
 The response includes a `_next` command — run it to poll until authenticated. If your environment cannot relay the verification code while a separate polling command blocks I/O, use inline polling instead: `auth login --client-name "<name>" --interval 5 --timeout 300`. This yields the code immediately then polls in the same command.
