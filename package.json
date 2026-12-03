@@ -27,7 +27,8 @@
   "packageManager": "pnpm@10.32.1",
   "pnpm": {
     "overrides": {
-      "hono": "^4.13.13"
+      "hono": "^4.13.13",
+      "viem>ws@>=8.0.0 <8.23.0": "8.23.0"
     },
     "onlyBuiltDependencies": [
       "@biomejs/biome",
